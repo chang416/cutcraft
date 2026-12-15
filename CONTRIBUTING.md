@@ -45,3 +45,7 @@ or `choco install ffmpeg` both work.
    `uv.lock`, and add a `CHANGELOG.md` section.
 2. Tag `vX.Y.Z` and push the tag. The release workflow runs the tests and
    publishes the GitHub release with the skill archive.
+
+## Automated review
+
+Every pull request runs the test suite. When the maintainer has configured `OPENAI_API_KEY`, [Codex](https://github.com/openai/codex-action) also does a first-pass review using the rules in `AGENTS.md` and posts it as a PR comment. A maintainer still makes the final call.
