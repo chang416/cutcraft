@@ -1,0 +1,35 @@
+name: Bug report
+description: A helper failed, a render looks wrong, or the workflow broke
+labels: ["bug"]
+body:
+  - type: input
+    id: os
+    attributes:
+      label: OS and Python version
+      placeholder: "Windows 11, Python 3.12"
+    validations:
+      required: true
+  - type: input
+    id: ffmpeg
+    attributes:
+      label: First line of `ffmpeg -version`
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Codex, Claude Code, Running helpers directly, Other]
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and full error output
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: "`check_environment.py --json` output"
+      render: json
+  - type: markdown
+    attributes:
+      value: "Please do not attach private footage, transcripts or project folders."

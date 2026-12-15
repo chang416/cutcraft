@@ -21,8 +21,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import functools
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -72,6 +75,7 @@ OUTLINE_DEFAULT_FONTS = (
     "Noto Serif TC SemiBold",
     "PingFang TC Semibold",
     "Noto Sans TC",
+    "Microsoft JhengHei",
     "Helvetica",
 )
 
@@ -80,8 +84,68 @@ GENERAL_DEFAULT_FONTS = (
     "PingFang TC",
     "Noto Sans CJK TC",
     "Heiti TC",
+    "Microsoft JhengHei",
     "Helvetica",
 )
+
+FONT_SUFFIXES = {".ttf", ".otf", ".ttc", ".otc"}
+
+
+def _normalize_family(name: str) -> str:
+    return name.lower().replace(" ", "").replace("-", "").replace("semibold", "")
+
+
+def _system_font_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    if sys.platform == "win32":
+        windir = os.environ.get("WINDIR", r"C:\Windows")
+        dirs.append(Path(windir) / "Fonts")
+        local = os.environ.get("LOCALAPPDATA")
+        if local:
+            dirs.append(Path(local) / "Microsoft" / "Windows" / "Fonts")
+    elif sys.platform == "darwin":
+        dirs += [Path.home() / "Library" / "Fonts", Path("/Library/Fonts"), Path("/System/Library/Fonts")]
+    else:
+        dirs += [Path.home() / ".local" / "share" / "fonts", Path.home() / ".fonts",
+                 Path("/usr/local/share/fonts"), Path("/usr/share/fonts")]
+    return [d for d in dirs if d.is_dir()]
+
+
+@functools.lru_cache(maxsize=1)
+def _font_catalog() -> dict[str, tuple[str, str]]:
+    """Map normalized family names to (family, font file) by reading name tables.
+
+    Used only when fontconfig (`fc-match`) is unavailable, which is the normal
+    situation on Windows. Pillow is already a dependency, so no new package is
+    needed. Collections (.ttc) are scanned face by face.
+    """
+    index: dict[str, tuple[str, str]] = {}
+    for directory in _system_font_dirs():
+        for path in sorted(directory.rglob("*")):
+            if path.suffix.lower() not in FONT_SUFFIXES:
+                continue
+            faces = 8 if path.suffix.lower() in {".ttc", ".otc"} else 1
+            for face in range(faces):
+                try:
+                    family, _style = ImageFont.truetype(str(path), 12, index=face).getname()
+                except Exception:
+                    break
+                if family:
+                    index.setdefault(_normalize_family(family), (family, str(path)))
+    return index
+
+
+def _font_index() -> dict[str, str]:
+    return {key: path for key, (_family, path) in _font_catalog().items()}
+
+
+def installed_font_families() -> list[str]:
+    """Family names found by scanning system font folders (no fontconfig needed)."""
+    return sorted({family for family, _path in _font_catalog().values()})
+
+
+def _has_fontconfig() -> bool:
+    return shutil.which("fc-match") is not None
 
 
 def resolve_subtitle_font(style: str, requested: str | None = None) -> str:
@@ -95,6 +159,12 @@ def resolve_subtitle_font(style: str, requested: str | None = None) -> str:
     if requested:
         return requested
     candidates = OUTLINE_DEFAULT_FONTS if style == "high-contrast-outline" else GENERAL_DEFAULT_FONTS
+    if not _has_fontconfig():
+        index = _font_index()
+        for candidate in candidates:
+            if _normalize_family(candidate) in index:
+                return candidate
+        return "Helvetica"
     for candidate in candidates:
         try:
             family = subprocess.check_output(
@@ -732,7 +802,12 @@ def _apply_subtitle_mode(words_in_seg: list[dict], mode: str) -> list[dict]:
 
 
 def _font_path(font_name: str) -> str | None:
-    """Resolve the same fontconfig font that libass will use."""
+    """Resolve the same fontconfig font that libass will use.
+
+    Without fontconfig (Windows), fall back to the font files' own family names.
+    """
+    if not _has_fontconfig():
+        return _font_index().get(_normalize_family(font_name))
     try:
         out = subprocess.check_output(
             ["fc-match", "-f", "%{file}\n", font_name], text=True
@@ -742,8 +817,22 @@ def _font_path(font_name: str) -> str | None:
         return None
 
 
+def _escape_filter_value(value: str) -> str:
+    """Escape a value for use inside an FFmpeg filtergraph option.
+
+    FFmpeg unescapes twice: once for the option value (``\\ ' :``) and once for
+    the filtergraph (``\\ ' [ ] , ;``). See "Notes on filtergraph escaping" in
+    the ffmpeg-filters manual. Quoting alone is not enough on Windows, where a
+    path like ``C:\\Users\\me\\clip.srt`` loses every backslash.
+    """
+    value = re.sub(r"([\\':])", r"\\\1", value)
+    return re.sub(r"([\\'\[\],;])", r"\\\1", value)
+
+
 def _escape_subtitles_filter_path(path: Path) -> str:
-    return str(path.resolve()).replace(":", r"\:").replace("'", r"\'")
+    # Forward slashes work on every platform FFmpeg supports and avoid one layer
+    # of backslash escaping.
+    return _escape_filter_value(path.resolve().as_posix())
 
 
 def build_subtitles_filter(subtitles_path: Path, force_style: str) -> str:
@@ -754,13 +843,13 @@ def build_subtitles_filter(subtitles_path: Path, force_style: str) -> str:
     keeps preview and final rendering on the same actual font instead of
     silently falling back to Helvetica and producing tofu boxes for CJK text.
     """
-    parts = [f"subtitles='{_escape_subtitles_filter_path(subtitles_path)}'"]
+    parts = [f"subtitles={_escape_subtitles_filter_path(subtitles_path)}"]
     match = re.search(r"(?:^|,)FontName=([^,]+)", force_style)
     if match:
         font_path = _font_path(match.group(1).strip())
         if font_path:
             font_dir = _escape_subtitles_filter_path(Path(font_path).parent)
-            parts.append(f"fontsdir='{font_dir}'")
+            parts.append(f"fontsdir={font_dir}")
     parts.append(f"force_style='{force_style}'")
     return ":".join(parts)
 

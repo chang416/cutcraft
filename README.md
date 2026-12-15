@@ -1,5 +1,9 @@
 # CutCraft
 
+[![CI](https://github.com/chang416/cutcraft/actions/workflows/ci.yml/badge.svg)](https://github.com/chang416/cutcraft/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/chang416/cutcraft)](https://github.com/chang416/cutcraft/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 > **The most complete AI video-editing skill for Codex.**
 >
 > One conversation in. One finished film out.
@@ -56,10 +60,21 @@ There is deliberately no browser front end pretending to be an editor. The inter
 Clone the repository and install its Python environment:
 
 ```bash
-git clone <repository-url> ~/Developer/cutcraft
+git clone https://github.com/chang416/cutcraft.git ~/Developer/cutcraft
 cd ~/Developer/cutcraft
 uv sync
 ```
+
+On Windows (PowerShell), clone anywhere and run the installer, which links the skill for both Codex and Claude Code:
+
+```powershell
+git clone https://github.com/chang416/cutcraft.git "$env:USERPROFILE\cutcraft"
+cd "$env:USERPROFILE\cutcraft"
+uv sync
+powershell -ExecutionPolicy Bypass -File scripts\install-windows.ps1
+```
+
+Windows does not need fontconfig: CutCraft reads the installed fonts directly and uses Noto Sans TC or Microsoft JhengHei for Chinese captions.
 
 ### Codex
 
@@ -151,9 +166,12 @@ Source footage remains in place. `成品/` contains only delivery files; everyth
 ```text
 .codex-plugin/plugin.json
 scripts/install-claude-code.sh  # installs the direct Claude Code /cutcraft command
+scripts/install-windows.ps1     # Windows: links the skill for Codex and Claude Code
 skills/cutcraft/          # the one canonical installable skill
 tests/                    # helper and safety tests
 README.md
+CHANGELOG.md
+CONTRIBUTING.md
 SECURITY.md
 LICENSE
 pyproject.toml
@@ -161,6 +179,10 @@ uv.lock
 ```
 
 No API key, model weights, stock media, user footage, transcripts, generated project files, or browser frontend is bundled.
+
+## Contributing
+
+Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup and [CHANGELOG.md](CHANGELOG.md) for release history. Security issues: please use [private vulnerability reporting](https://github.com/chang416/cutcraft/security/advisories/new) instead of a public issue.
 
 ## Acknowledged design influences
 

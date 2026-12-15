@@ -22,4 +22,4 @@
 
 ## Reporting
 
-Report vulnerabilities privately to the maintainer before opening a public issue. Include the affected version, minimal reproduction, impact, and whether credentials or private media may have been exposed. Do not include real keys or private footage.
+Report vulnerabilities privately through GitHub's [private vulnerability reporting](https://github.com/chang416/cutcraft/security/advisories/new) before opening a public issue. Include the affected version, minimal reproduction, impact, and whether credentials or private media may have been exposed. Do not include real keys or private footage.

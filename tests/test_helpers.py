@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,7 +19,7 @@ from asset_registry import validate_entry
 from export_transcript import parse_srt
 from project_state import MANIFEST_NAME, load_state, update_state
 from project_workspace import ProjectNameError, create_project_workspace, sanitize_project_name
-from render import build_subtitles_filter, resolve_subtitle_font, video_map_label
+from render import _escape_filter_value, build_subtitles_filter, resolve_subtitle_font, video_map_label
 from transcribe import normalize_local_result
 
 
@@ -99,12 +102,50 @@ class SubtitleRenderTests(unittest.TestCase):
         self.assertEqual(video_map_label(has_video_filter=True), "[outv]")
 
     def test_filter_supplies_resolved_font_directory_to_libass(self) -> None:
+        font = resolve_subtitle_font("natural-sentence")
+        if font == "Helvetica":
+            self.skipTest("No installed CJK default font on this machine")
         rendered = build_subtitles_filter(
             Path("/tmp/master.srt"),
-            "FontName=Noto Serif TC,FontSize=22,Bold=1",
+            f"FontName={font},FontSize=22,Bold=1",
         )
-        self.assertIn(":fontsdir='", rendered)
-        self.assertIn(":force_style='FontName=Noto Serif TC,FontSize=22,Bold=1'", rendered)
+        self.assertIn(":fontsdir=", rendered)
+        self.assertIn(f":force_style='FontName={font},FontSize=22,Bold=1'", rendered)
+
+    def test_filter_path_escaping_round_trips_ffmpeg_rules(self) -> None:
+        def ffmpeg_unescape(text: str) -> str:
+            # One level of av_get_token(): backslash escapes the next character.
+            out, i = [], 0
+            while i < len(text):
+                if text[i] == "\\" and i + 1 < len(text):
+                    out.append(text[i + 1]); i += 2
+                else:
+                    out.append(text[i]); i += 1
+            return "".join(out)
+
+        raw = "C:/Users/me/it's [draft], v1; final.srt"
+        escaped = _escape_filter_value(raw)
+        for ch in "[],;'":
+            self.assertNotRegex(escaped, r"(?<!\\)" + re.escape(ch))
+        self.assertEqual(ffmpeg_unescape(ffmpeg_unescape(escaped)), raw)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg not installed")
+    def test_ffmpeg_burns_subtitles_from_awkward_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "it's 字幕 [v1], final"
+            folder.mkdir()
+            srt = folder / "master.srt"
+            srt.write_text("1\n00:00:00,000 --> 00:00:00,900\n測試字幕 test\n", encoding="utf-8")
+            out = Path(tmp) / "out.mp4"
+            vf = build_subtitles_filter(srt, f"FontName={resolve_subtitle_font('natural-sentence')},FontSize=22")
+            proc = subprocess.run(
+                ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                 "-f", "lavfi", "-i", "color=c=black:s=320x180:d=1",
+                 "-vf", vf, "-frames:v", "10", str(out)],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertGreater(out.stat().st_size, 0)
 
     def test_all_default_styles_prefer_installed_cjk_font(self) -> None:
         if resolve_subtitle_font("high-contrast-outline") == "Helvetica":

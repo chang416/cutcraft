@@ -76,6 +76,32 @@ def check_command(name: str, command: str, *, required: str, url: str, instructi
     return result(name, bool(path), f"found at {path}" if path else f"{command} is not on PATH", required=required, url=url, instructions=instructions)
 
 
+def check_fonts() -> dict:
+    url = "https://www.freedesktop.org/wiki/Software/fontconfig/"
+    instructions = "Install fontconfig so CutCraft can offer only fonts that are actually installed."
+    path = shutil.which("fc-list")
+    if path:
+        return result("fontconfig", True, f"found at {path}", required="core", url=url, instructions=instructions)
+    if sys.platform == "win32":
+        # Windows has no fontconfig; CutCraft reads font files directly instead.
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from render import GENERAL_DEFAULT_FONTS, _font_index, _normalize_family
+            index = _font_index()
+            cjk = [name for name in GENERAL_DEFAULT_FONTS if name != "Helvetica" and _normalize_family(name) in index]
+        except Exception as exc:  # pragma: no cover - diagnostic path
+            return result("Fonts", False, f"could not scan Windows fonts: {exc}", required="core", url=url, instructions=instructions)
+        return result(
+            "Fonts",
+            bool(cjk),
+            f"fontconfig not needed on Windows; CJK caption font: {cjk[0]}" if cjk else "no CJK caption font found in the Windows font folders",
+            required="core",
+            url="https://fonts.google.com/noto/specimen/Noto+Sans+TC",
+            instructions="Install Noto Sans TC (or any Traditional Chinese font) for CJK captions.",
+        )
+    return result("fontconfig", False, "fc-list is not on PATH", required="core", url=url, instructions=instructions)
+
+
 def check_python_deps() -> dict:
     modules = {"requests": "requests", "librosa": "librosa", "matplotlib": "matplotlib", "Pillow": "PIL", "numpy": "numpy"}
     missing = []
@@ -218,7 +244,7 @@ def collect() -> list[dict]:
         check_ffmpeg(),
         check_command("ffprobe", "ffprobe", required="core", url="https://ffmpeg.org/download.html", instructions="Install ffprobe together with FFmpeg."),
         check_python_deps(),
-        check_command("fontconfig", "fc-list", required="core", url="https://www.freedesktop.org/wiki/Software/fontconfig/", instructions="Install fontconfig so CutCraft can offer only fonts that are actually installed."),
+        check_fonts(),
         check_transcription_provider(),
         check_elevenlabs_key(),
         check_local_asr(),

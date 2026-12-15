@@ -31,7 +31,8 @@ RECOMMENDATIONS: dict[str, list[str]] = {
     "tutorial": ["Menlo", "SF Mono", "Consolas", "JetBrains Mono", "Courier New"],
     # CJK content needs a font with actual glyph coverage — Helvetica silently
     # tofu-boxes CJK text.
-    "cjk": ["Noto Sans TC", "PingFang TC", "PingFang SC", "Noto Sans CJK TC", "Noto Sans CJK SC", "Heiti TC"],
+    "cjk": ["Noto Sans TC", "PingFang TC", "PingFang SC", "Noto Sans CJK TC", "Noto Sans CJK SC", "Heiti TC",
+            "Microsoft JhengHei", "Microsoft YaHei"],
 }
 
 
@@ -42,7 +43,12 @@ def list_families() -> list[str]:
             capture_output=True, text=True, check=True,
         )
     except (FileNotFoundError, subprocess.CalledProcessError):
-        return []
+        # No fontconfig (the usual case on Windows): read the font files directly.
+        try:
+            from render import installed_font_families
+        except Exception:
+            return []
+        return installed_font_families()
     families: set[str] = set()
     for line in out.stdout.splitlines():
         # fc-list can print comma-separated aliases per line; take the first.
@@ -69,8 +75,8 @@ def main() -> None:
     installed = list_families()
     if not installed:
         sys.exit(
-            "fc-list not found or returned nothing — fontconfig may not be installed. "
-            "On macOS this ships with ffmpeg-full's dependencies; run "
+            "No fonts found: fc-list is missing and no font files were readable. "
+            "On macOS fontconfig ships with ffmpeg-full's dependencies; run "
             "`brew install fontconfig` if it's still missing."
         )
 

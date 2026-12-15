@@ -1,0 +1,15 @@
+name: Feature request
+description: An editing step CutCraft should handle
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to make?
+      description: Describe the video and the step that is missing or painful today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like CutCraft to do?

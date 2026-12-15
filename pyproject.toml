@@ -1,6 +1,6 @@
 [project]
 name = "cutcraft"
-version = "0.4.0"
+version = "0.5.0"
 description = "The complete AI video-editing skill: raw footage, visual creative approval, precision edits, and one verified final film"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
