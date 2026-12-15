@@ -64,6 +64,8 @@ def recommend(category: str, installed: list[str]) -> list[str]:
 
 
 def main() -> None:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     ap = argparse.ArgumentParser(description="List fonts available for subtitle burning")
     ap.add_argument(
         "--recommend",

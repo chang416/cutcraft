@@ -35,6 +35,8 @@ def find_videos(videos_dir: Path) -> list[Path]:
 
 
 def main() -> None:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     ap = argparse.ArgumentParser(description="Parallel batch transcription of a videos directory")
     ap.add_argument("videos_dir", type=Path, help="Directory containing source videos")
     ap.add_argument(

@@ -118,6 +118,8 @@ def build_report(edl: dict) -> str:
 
 
 def main() -> None:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     ap = argparse.ArgumentParser(description="Build a categorized cut report from an EDL")
     ap.add_argument("edl", type=Path, help="Path to edl.json")
     ap.add_argument("-o", "--output", type=Path, default=None, help="Output markdown path (default: <edl_dir>/cut_report.md)")

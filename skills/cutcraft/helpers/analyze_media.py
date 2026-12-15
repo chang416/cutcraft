@@ -90,6 +90,8 @@ def run_ffmpeg(path: Path, *, scene_threshold: float, silence_db: float, min_sil
 
 
 def main() -> int:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Analyze CutCraft source or final media with FFmpeg")
     parser.add_argument("media", type=Path)
     parser.add_argument("--scene-threshold", type=float, default=0.35)

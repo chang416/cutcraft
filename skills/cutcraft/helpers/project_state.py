@@ -101,6 +101,8 @@ def update_state(
 
 
 def main() -> int:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Show or update a resumable CutCraft project checkpoint")
     parser.add_argument("project_dir", type=Path)
     parser.add_argument("--status", choices=sorted(VALID_STATUSES))

@@ -23,6 +23,10 @@ FFmpeg subtitle burn.
 - `check_environment.py` no longer reports fontconfig as a missing core
   requirement on Windows; it checks for an installed CJK caption font instead.
 - `list_fonts.py` works without `fc-list`.
+- Helpers crashed with `UnicodeEncodeError` on consoles using a legacy code
+  page (for example cp1252 on English Windows) as soon as they printed a
+  Chinese status line. Every helper now switches stdout/stderr to UTF-8 at
+  startup.
 
 ### Added
 - `scripts/install-windows.ps1`: links the skill for Claude Code and Codex with

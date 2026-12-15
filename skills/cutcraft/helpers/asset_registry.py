@@ -43,6 +43,8 @@ def validate_entry(entry: dict) -> list[str]:
 
 
 def main() -> int:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Register or validate CutCraft asset provenance")
     parser.add_argument("work_dir", type=Path)
     parser.add_argument("--add", action="store_true")

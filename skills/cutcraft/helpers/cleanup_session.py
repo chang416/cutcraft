@@ -9,6 +9,8 @@ from pathlib import Path
 
 
 def main() -> int:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Remove children of one marked CutCraft 過程 directory")
     parser.add_argument("work_dir", type=Path)
     parser.add_argument("--confirm-delete-process-files", action="store_true",

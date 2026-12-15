@@ -106,6 +106,8 @@ def render_text(report: dict) -> str:
 
 
 def main() -> None:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Inventory video sources with ffprobe")
     parser.add_argument("videos_dir", type=Path)
     parser.add_argument("--work-dir", dest="edit_dir", type=Path, required=True,

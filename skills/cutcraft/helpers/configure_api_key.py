@@ -9,6 +9,8 @@ from pathlib import Path
 
 
 def main() -> int:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     print("Create a restricted speech-to-text key at:")
     print("https://elevenlabs.io/docs/overview/administration/workspaces/api-keys")
     raw = getpass.getpass("Paste one key, or several comma-separated keys (input hidden): ").strip()

@@ -95,6 +95,23 @@ class TranscriptTests(unittest.TestCase):
             audit = json.loads(Path(f"{srt}.changes.json").read_text(encoding="utf-8"))
             self.assertEqual(audit["changes"][0]["cue"], 2)
 
+    def test_helper_survives_legacy_console_encoding(self) -> None:
+        # English Windows consoles use cp1252; printing Chinese status lines used to crash.
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            srt = Path(tmp) / "master.srt"
+            srt.write_text(SRT, encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, str(HELPERS / "apply_transcript_corrections.py"),
+                 "--srt", str(srt),
+                 "--corrections", json.dumps({"cue_replacements": [{"cue": 2, "replacement": "修正完成"}]}, ensure_ascii=False),
+                 "--in-place"],
+                capture_output=True,
+                env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"},
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "replace"))
+            self.assertIn("修正完成", srt.read_text(encoding="utf-8"))
+
 
 class SubtitleRenderTests(unittest.TestCase):
     def test_unfiltered_source_uses_a_stream_specifier_not_filter_label(self) -> None:

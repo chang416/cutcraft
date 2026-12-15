@@ -278,6 +278,8 @@ def transcribe_one(
 
 
 def main() -> None:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     ap = argparse.ArgumentParser(description="Transcribe a video with ElevenLabs or local Whisper")
     ap.add_argument("video", type=Path, help="Path to video file")
     ap.add_argument(

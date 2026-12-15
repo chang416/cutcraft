@@ -255,6 +255,8 @@ def render_report(findings: list[Finding], total: float) -> str:
 
 
 def main() -> None:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Validate an CutCraft EDL and subtitles")
     parser.add_argument("edl", type=Path)
     parser.add_argument("--subtitle", type=Path, default=None)

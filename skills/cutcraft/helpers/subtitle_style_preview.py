@@ -108,6 +108,8 @@ def compose_contact_sheet(frame_paths: list[Path], times: list[float], out_path:
 
 
 def main() -> None:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Render representative subtitle style previews")
     parser.add_argument("video", type=Path)
     parser.add_argument("-o", "--output", type=Path, required=True)

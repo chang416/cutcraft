@@ -163,6 +163,8 @@ def render_markdown(entries: list[tuple[str, float, list[dict]]], silence_thresh
 
 
 def main() -> None:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     ap = argparse.ArgumentParser(description="Pack Scribe transcripts into takes_packed.md")
     ap.add_argument("--work-dir", dest="edit_dir", type=Path, required=True,
                     help="CutCraft process directory (過程) containing transcripts/.")

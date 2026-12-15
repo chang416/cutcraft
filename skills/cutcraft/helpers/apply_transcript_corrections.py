@@ -461,6 +461,8 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = _build_parser()
     parser.add_argument("--srt", required=True, type=Path, help="輸入 SRT 路徑。")
     parser.add_argument(

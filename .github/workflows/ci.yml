@@ -42,9 +42,9 @@ jobs:
           python -m json.tool .codex-plugin/plugin.json > /dev/null
           bash -n scripts/install-claude-code.sh
           python - <<'PY'
-          import json, re, tomllib
+          import json, re
           plugin = json.load(open(".codex-plugin/plugin.json", encoding="utf-8"))["version"]
-          project = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          project = re.search(r'^version = "([^"]+)"', open("pyproject.toml", encoding="utf-8").read(), re.M).group(1)
           assert plugin == project, f"plugin.json {plugin} != pyproject.toml {project}"
           assert re.search(rf"^## \[{re.escape(project)}\]", open("CHANGELOG.md", encoding="utf-8").read(), re.M), "CHANGELOG entry missing"
           PY

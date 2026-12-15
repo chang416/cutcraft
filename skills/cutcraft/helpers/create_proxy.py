@@ -40,6 +40,8 @@ def create_proxy(source: Path, work_dir: Path, *, max_width: int = 1280, crf: in
 
 
 def main() -> int:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Create a cached CutCraft editing proxy")
     parser.add_argument("source", type=Path)
     parser.add_argument("--work-dir", required=True, type=Path)

@@ -88,6 +88,8 @@ def markdown(report: dict) -> str:
 
 
 def main() -> int:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Generate CutCraft final-render QC evidence")
     parser.add_argument("media", type=Path)
     parser.add_argument("--expected-duration", type=float)

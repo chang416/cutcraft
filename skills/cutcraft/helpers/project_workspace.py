@@ -177,6 +177,8 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = _build_parser()
     args = parser.parse_args(argv)
     try:

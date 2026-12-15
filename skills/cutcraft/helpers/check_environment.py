@@ -260,6 +260,8 @@ def is_core(item: dict) -> bool:
 
 
 def main() -> int:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Check CutCraft dependencies and first-use credentials without changing the system")
     parser.add_argument("--json", action="store_true", help="Print machine-readable results")
     args = parser.parse_args()

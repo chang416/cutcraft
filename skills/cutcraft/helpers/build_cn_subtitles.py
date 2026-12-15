@@ -367,6 +367,8 @@ def build(
 
 
 def main() -> None:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("edl", type=Path, help="path to edl.json")
     ap.add_argument("-o", "--output", type=Path, default=None,

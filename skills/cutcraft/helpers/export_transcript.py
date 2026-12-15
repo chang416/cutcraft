@@ -28,6 +28,8 @@ def parse_srt(text: str) -> list[tuple[int, str, str]]:
 
 
 def main() -> int:
+    from _stdio import ensure_utf8_stdio
+    ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Export a readable Markdown transcript with stable SRT cue numbers")
     parser.add_argument("--srt", type=Path, required=True)
     parser.add_argument("-o", "--output", type=Path, required=True)
